@@ -1,13 +1,14 @@
 # handlers.py--------------------
 from validators import check_price,check_identifier,check_stock,check_name
-from storage import load_products,save_products,save_store_csv
+from storage import load_products,save_products,save_store_csv,log_complete
 from logic import add_product,delete_product,json_stock,find_product
 from models import Product,Data
-from reports import export_excel,export_json
+from reports import export_excel,export_perfect
 from pathlib import Path
-import csv,webbrowser,requests,json
+import csv, webbrowser,requests,json,os
+log_mass, log_errors, address_file_mass, address_file_error = log_complete()
 
-def store_option_1(data):
+def store_option_1():
     print("برای بازگشت 0 را وارد کنید.")
     name = input("نام کالا: ").strip()
     if name == "0":
@@ -16,19 +17,19 @@ def store_option_1(data):
         bool_1, name_end = check_name(name)
         if not bool_1 == True:
             print(name_end,"\n")
-            store_option_1(load_products())
+            store_option_1()
             return
         price = input("قیمت کالا: ").strip()
         bool_1 , price_end = check_price(price)
         if not bool_1 == True:
             print(price_end)
-            store_option_1(load_products())
+            store_option_1()
             return
         stock_commodity = input("موجودی کالا: ").strip()
         bool_3, stock_commodity_end = check_stock(stock_commodity)
-        if not bool_3 == True:
+        if not bool_3:
             print(stock_commodity_end)
-            store_option_1(load_products())
+            store_option_1()
             return
         new = input("برای گذاشتن عکس برای کالا تایید کنید.").strip()
         if new == "تایید" or new == "اره":
@@ -36,29 +37,31 @@ def store_option_1(data):
             d = Data(address)
             ok, mass = d.review()
             if not ok:
-                print(mass)
+                print(mass,"\n")
+                if isinstance(ok, bool):
+                    log_errors.error(mass)
+                store_option_1()
                 return
             if mass == "html":
                 print("این ادرس وارد شده صفحه است نه عکس.","ذخیره نشد.\t","\n")
                 return
-            if mass == "json" or mass == "txt":
-                print("ادرس عکس نیست ادرس متن است.","\n ذخیره نشد.","\n")
+            elif mass == "json" or mass == "txt":
+                print("ادرس عکس نیست ادرس متن است.","\n ذخیره نشد","\n")
                 return
-            data_1, str_1 = add_product(data, name_end, price, stock_commodity_end, address)
+            data_1, str_1 = add_product(load_products(), name_end, price, stock_commodity_end, address)
             if str_1 == "":
                 save_products(data_1)
                 print("در انبار ذخیره شد.","\n")
-                return
-            else:
-                print(str_1,"\n")
+                log_mass.info("نام:%s ; قیمت:%s ; تعداد:%s ; کالا ثبت شده.",name_end,price_end,stock_commodity_end)
                 return
         else:
             num = input("بدون عکس ذخیره شود؟ (بله/خیر)").strip()
             if num == "بله" or num == "اره":
-                data_1, str_1 = add_product(data, name_end, price, stock_commodity_end, "")
+                data_1, str_1 = add_product(load_products(), name_end, price, stock_commodity_end, "")
                 if str_1 == "":
                     save_products(data_1)
                     print("در انبار با اطلاعات ذخیره شد.","\n")
+                    log_mass.info("نام:%s ; قیمت:%s ; تعداد:%s ; کالا ثبت شده.",name_end,price_end,stock_commodity_end)
                     return
                 else:
                     print(str_1,"\n")
@@ -74,15 +77,22 @@ def store_option_2():
             print(key ,"\n")
 
 def store_option_3():
-    print("برای بازگشت 4 وارد کنید.")
+    print("برای بازگشت 0 وارد کنید.")
     identifier = input("شناسه کالا خود را وارد کنید: ").strip()
-    if identifier == "4":
+    if identifier == "0":
         return
     bool_1, data_end = delete_product(identifier)
-    if not bool_1 == True:
-        print(data_end)
+    if not bool_1:
+        print(data_end,"\n")
+        if isinstance(bool_1,bool):
+            log_errors.error(data_end)
+        store_option_3()
         return
     else:
+        for row, data_json in load_products().items():
+            if row == identifier:
+                name = data_json["name"]
+                log_mass.info(f" کالا با نام %s حذف شد. ", name)
         save_products(data_end)
         print("کالا در انبار با این شناسه حذف شد.", "\n")
         return
@@ -90,10 +100,12 @@ def store_option_4():
     print("برای بازگشت 0 را وارد کنید.")
     identifier = input("شناسه کالا: ").strip()
     if identifier == "0":
+        print("\n")
         return
     bool_1 , identifier_end = check_identifier(identifier)
     if not bool_1:
-        print(identifier_end)
+        print(identifier_end,"\n")
+        store_option_4()
         return
     quantity = input("تعداد الان کالا: ").strip()
     for a,row in load_products().items():
@@ -101,26 +113,30 @@ def store_option_4():
             stock = input("تعداد جدید کالا: ").strip()
             bool_4 ,stock_end = check_stock(stock)
             if not bool_4:
-                print(stock_end)
+                print(stock_end,"\n")
+                store_option_4()
                 return
-            bool_3, data_stock = json_stock(identifier,quantity,stock_end)
+            bool_3, data_stock = json_stock(str(identifier_end),quantity,stock_end)
             if not bool_3:
-                print(data_stock)
+                print(data_stock,"\n")
+                store_option_4()
                 return
             save_products(data_stock)
+            log_mass.info(f"کالا با نام %s تعداد آن تعقیر کرد. ",row["name"], stock)
             print("موجودی این کالا ذخیره شد." ,"\n")
             return
     print("تعداد الان کالا صحیح نیست.","\n")
     return
 def store_option_6():
     store_option_2()
-    print("\n برای بازگشت 4 وارد کنید.")
+    print(" برای بازگشت 0 وارد کنید.")
     name = input("نام کالا: ").strip()
-    if name == "4":
+    if name == "0":
         return
     bool_1, new_name = check_name(name)
     if not bool_1:
         print(new_name,"\n")
+        store_option_6()
         return
     data_json = load_products()
     if data_json == {}:
@@ -133,12 +149,16 @@ def store_option_6():
             quantity = input("تعداد کالای که می خواهید: ").strip()
             bool_2, text_num = d.sell(quantity)
             if not bool_2:
+                print("کالا خریداری نشد.")
                 print(text_num,"\n")
+                store_option_6()
                 return
             pol = input("پول شما چقدر است: ").strip()
             bool_3, pol_2 = d.can_afford(pol,quantity)
             if not bool_3:
+                print("کالا خریداری نشد.")
                 print(pol_2, "\n")
+                store_option_6()
                 return
             data_csv = d.to_data()
             new_json = data_csv.pop("stock")
@@ -146,17 +166,17 @@ def store_option_6():
             data_csv["number"] = int(quantity)
             data_csv["address"] = new_dic
             save_store_csv(data_csv)
-            print(text_num)
-            new_data = load_products()
+            log_mass.info(f" کالا %s خریداری شد. ", data["name"])
+            print(text_num,"\n")
             if int(d.stock) == 0:
-                new_data.pop(str(a))
-                save_products(new_data)
+                data_json.pop(str(a))
+                save_products(data_json)
                 print("\n")
                 return
             else:
-                new_data[str(a)]["stock"] = new_json
-                new_data[str(a)]["address"] = new_dic
-                save_products(new_data)
+                data_json[str(a)]["stock"] = new_json
+                data_json[str(a)]["address"] = new_dic
+                save_products(data_json)
                 print("\n")
                 return
     print("پیدا نشد.", "\n")
@@ -166,51 +186,63 @@ def store_option_7():
     name = input("نام کالا: ").strip()
     if name == "4":
         return
-    bol_1,name_new = check_name(name)
-    if not bol_1 == True:
+    bol_1, name_new = check_name(name)
+    if not bol_1:
         print(name_new,"\n")
+        store_option_7()
         return
     try:
-        with open("store.csv", "r", newline="", encoding="utf-8-sig") as f:
-            memory = list(csv.DictReader(f))
+        fol_name = []
+        bot = bool()
+        with open("store.csv", "r", newline="", encoding="utf-8-sig") as fe:
+            memory = list(csv.DictReader(fe))
+            for r in memory:
+                if r["name"] == name_new:
+                    bot = True
+            if not bot:
+                print("نام پیدا نشد.")
+                return
             with open("store.csv", "w", newline="", encoding="utf-8-sig") as new_file:
                 wri = csv.DictWriter(new_file,fieldnames=["name","price","id","number","address"])
                 wri.writeheader()
-            for row in memory:
-                if row["name"] != name_new:
-                    wri.writerow(row)
+                for row in memory:
+                    if row["name"] != name_new:
+                        wri.writerow(row)
             with open("store.csv", "r", newline="", encoding="utf-8-sig") as file:
                 memory_2 = list(csv.DictReader(file))
                 for new in memory_2:
                     if new["name"] == name_new:
-                        print("حذف نشد.")
-                        return
-                    print(f" ردیف با نام {name_new} حذف شد. ")
+                        fol_name += new["name"]
+                if fol_name:
+                    print("حذف نشد.")
                     return
-                print("نام پیدا نشد.")
+                print(f" ردیف با نام {name_new} حذف شد. ")
+                log_mass.info(f"در خریدها ردیف %s حذف شد.",name_new)
                 return
     except FileNotFoundError:
-        print("هنوز کالای خرید نکردید.")
+        print("سبد خریدها خالی است.")
     except KeyError as e:
-        print(f" پیدا نشد.{e}نام:")
+        print(f"  نام:{e} پیدا نشد. ")
 def store_option_8():
     confirm = input("برای پاک کردن انبار تایید کنید.").strip()
     if confirm == "تایید":
-        with open("products.json", "w", encoding="utf-8"):
-            print("انبار پاک شد.", "\n")
+        save_products({})
+        log_mass.info("انبار پاک شد.")
     else:
         print("پاک نشد.", "\n")
 def store_option_9():
-    try:
-        with open("store.csv", "r", newline="" ,encoding="utf-8-sig") as f:
-            data_csv = csv.DictReader(f)
-            if not data_csv:
-                print("هنور کالای خرید نکردید.")
-            else:
-                for a in data_csv:
-                    print(a, "\n")
-    except FileNotFoundError:
-        print("{}","\n")
+    lis = []
+    file_9 = not os.path.exists("store.csv") or os.path.getsize("store.csv") == 0
+    if file_9:
+        print("{}", "\n")
+        return
+    with open("store.csv", "r", newline="" ,encoding="utf-8-sig") as fold:
+        data_csv = csv.DictReader(fold)
+        for a in data_csv:
+            lis.append(a)
+            print(a, "\n")
+        if not lis:
+            print("{}","\n")
 
 def store_option_10():
     data_json = load_products()
@@ -220,7 +252,8 @@ def store_option_10():
         return
     bool_2, new_name_csv = check_name(name_csv)
     if not bool_2:
-        print(new_name_csv)
+        print(new_name_csv,"\n")
+        store_option_10()
         return
     bool_3, json_pc_2 = find_product(new_name_csv)
     for key,json_pc_1 in data_json.items():
@@ -243,6 +276,7 @@ def store_option_11():
     ok_2, name_new = check_name(name)
     if not ok_2:
         print(name_new,"\n")
+        store_option_11()
         return
     data = load_products()
     for row, json_data in data.items():
@@ -251,12 +285,20 @@ def store_option_11():
             ok, masse = d.review()
             if not ok:
                 print(masse,"\n")
+                if isinstance(ok,bool):
+                    log_errors.error(masse)
+                store_option_11()
                 return
             bool_1, masse_2 = d.photo(f"new_{row}.{masse}",name_new,json_data["price"],json_data["stock"])
             if not bool_1:
                 print(masse_2,"\n")
+                if isinstance(bool_1, bool):
+                    log_errors.error(masse_2)
+                store_option_11()
                 return
-            page = Path("card.html")
+            folder_new = Path("website")
+            folder_new.mkdir(exist_ok=True)
+            page = folder_new / Path("card.html")
             page.write_text(masse_2,encoding="utf-8")
             webbrowser.open(page.resolve().as_uri())
             return
@@ -272,62 +314,117 @@ def store_option_12():
     ok, massage = d.review()
     if not ok:
         print(massage)
+        if isinstance(ok,bool):
+            log_errors.error(massage)
+        store_option_12()
         return
-    allowed = {"text/html":"html","application/json":"json","text/plain":"text","image/jpeg": "jpg", "image/png": "png"}
     try:
         r = requests.get(url=data, timeout=15)
         r.raise_for_status()
-        content_type = r.headers.get("Content-Type", "").split(";")[0]
-        pas = allowed.get(content_type)
-        if pas == "html" or pas == "text":
-            Path(f"pay.{massage}").write_text(r.text,encoding="utf-8")
-            webbrowser.open(Path(f"pay.{massage}").resolve().as_uri())
+        folder_new = Path("website")
+        folder_new.mkdir(exist_ok=True)
+        if massage == "html" or massage == "txt":
+            pa = folder_new / Path(f"pay.{massage}")
+            pa.write_text(r.text,encoding="utf-8")
+            webbrowser.open(pa.resolve().as_uri())
             return
-        elif pas == "jpg" or pas == "png":
+        elif massage == "jpg" or massage == "png":
             folder = Path("images")
             folder.mkdir(exist_ok=True)
             path = folder / Path(f"new_photo.{massage}")
             path.write_bytes(r.content)
             webbrowser.open(path.resolve().as_uri())
             return
-        elif pas == "json":
-            with open("data_new.json","w",encoding="utf-8") as f:
-                json.dump(r.json(),f,ensure_ascii=False,indent=4)
+        elif massage == "json":
+            with open("data_new.json","w",encoding="utf-8") as file_new:
+                json.dump(r.json(),file_new,ensure_ascii=False,indent=4)
                 webbrowser.open(Path("data_new.json").resolve().as_uri())
                 return
     except requests.exceptions.HTTPError as e:
         print(f"خطای:{e.response.status_code}","\n")
+        log_errors.error(f"خطای: %s", e.response.status_code)
+        store_option_12()
         return
     except requests.exceptions.Timeout:
         print("زمان تمام شد.","\n")
+        log_errors.error("زمان تمام شد.")
+        store_option_12()
         return
     except requests.exceptions.ConnectionError:
         print("اتصال با سرور برقرار نشد.","\n")
+        log_errors.error("اتصال با سرور برقرار نشد.")
+        store_option_12()
         return
     except requests.exceptions.RequestException:
         print("ارتباط ربات با سایت با مشکل روبه رو شد.","\n")
+        log_errors.error("ارتباط ربات با سایت با مشکل روبه رو شد.")
+        store_option_12()
         return
 def store_option_13():
+    print("گزینه 4 خطا های که رخ داده را نمایش می دهد. و گزینه 3 کالا های ثبت شده مثل خرید فروش تعقیر و کالا های انبار خرید و فروش شده. ","\n")
     print("برای خروج 0 وارد کنید.")
-    new = input(" 1: فقط_گزارش خریدها 2:گزارش سبد_کامل = ").strip()
+    new = input(" 1: فقط_گزارش خریدها 2:گزارش سبد_کامل 3:گزارش ثبت ها 4:گزارش خطاها = ").strip()
     if new == "0":
         return
     elif new == "1":
-        folder = Path("xlsx_new")
+        file = not os.path.exists("store.csv") or os.path.getsize("store.csv") == 0
+        if file:
+            print(" برای گزارش کالای خریداری نشده است.", "\n")
+            return
+        dit = []
+        with open("store.csv","r",newline="",encoding="utf-8-sig") as fil:
+            data_new = csv.DictReader(fil)
+            for row in data_new:
+                name = row.get("name","")
+                dit.append(name)
+        if not dit:
+            print(" برای گزارش کالای خریداری نشده است.", "\n")
+            return
+        folder = Path("basket")
         folder.mkdir(exist_ok=True)
-        path_1 = folder / Path(f"new_basket.xlsx")
+        path_1 = folder / Path(f"data_try_1.xlsx")
         ok, massage = export_excel(path_1)
         if not ok:
             print(massage)
+            if isinstance(ok,bool):
+                log_errors.error(massage)
+            store_option_13()
             return
         webbrowser.open(path_1.resolve().as_uri())
     elif new == "2":
         folder_2 = Path("basket")
         folder_2.mkdir(exist_ok=True)
-        path_2 = folder_2 / Path(f"min_new_bas.xlsx")
+        path_2 = folder_2 / Path("data_try_2.xlsx")
         print(path_2 ,"مسیر","\n")
-        ok_1, massage_2 = export_json(path_2)
+        ok_1, massage_2 = export_perfect(path_2,"store.csv")
         if not ok_1:
             print(massage_2,"\n")
+            if isinstance(ok_1,bool):
+                log_errors.error(massage_2)
+            store_option_13()
             return
         webbrowser.open(path_2.resolve().as_uri())
+    elif new == "3":
+        folder_2 = Path("basket")
+        folder_2.mkdir(exist_ok=True)
+        path_new = folder_2 / Path("data_try_3.xlsx")
+        ok, mass = export_perfect(path_new, address_file_mass)
+        if not ok:
+            print(mass, "\n")
+            if isinstance(ok,bool):
+                log_errors.error(mass)
+            store_option_13()
+            return
+        webbrowser.open(path_new.resolve().as_uri())
+    elif new == "4":
+        folder_2 = Path("basket")
+        folder_2.mkdir(exist_ok=True)
+        path_3 = folder_2 / Path("data_try_4.xlsx")
+        ok, mass = export_perfect(path_3, address_file_error)
+        if not ok:
+            print(mass,"\n")
+            if isinstance(ok,bool):
+                log_errors.error(mass)
+            store_option_13()
+            return
+        webbrowser.open(path_3.resolve().as_uri())

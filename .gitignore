@@ -5,6 +5,8 @@ __pycache__/
 products.json
 data_new.json
 images/
-card.html
-pay.html
+*.html
 basket/
+*.xlsx
+/pay.txt
+*.log

@@ -1,7 +1,10 @@
 # models.py-----------
-import requests,html
-from pathlib import Path
+from hashlib import new
 
+import requests,html,logging
+from pathlib import Path
+FORMAT = "%(asctime)s , %(levelname)s , %(message)s"
+DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
 STYLE = """
 .card { width: 260px; padding: 12px; border: 1px solid #ccc; border-radius: 12px; }
 .card img { width: 100%; border-radius: 8px; }
@@ -47,19 +50,19 @@ class Data:
     def review(self):
         try:
             if not self.address:
-                return False, "ادرس عکس این کالا موجود نیست."
+                return None, "ادرس عکس این کالا موجود نیست."
             if not self.address.startswith("https:/"):
-                return False, "ادرس باید: {.../:https} شروع شود."
+                return None, "ادرس باید: {.../:https} شروع شود."
             r = requests.get(url=self.address,timeout=15)
             r.raise_for_status()
             hed = r.headers.get("Content-Type","").split(";")[0]
             allowed = {"text/html": "html", "application/json": "json", "text/plain": "txt", "image/jpeg": "jpg",
                        "image/png": "png"}
             if len(r.content) > 5 * 1024 * 1024:
-                return False, "حجم عکس بیشتر از 5 مگابایت است."
+                return None, "حجم عکس بیشتر از 5 مگابایت است."
             pas = allowed.get(hed)
             if pas is None:
-                return False, "خطای جستجو"
+                return None, "خطای جستجو"
             return True, f"{pas}"
         except requests.exceptions.HTTPError as e:
             return False, f" خطا: {e.response.status_code}"
@@ -80,7 +83,7 @@ class Data:
             con = r.headers.get("Content-Type","").split(";")[0]
             new = data.get(con)
             if new is None:
-                return False, "آدرس داده شده عکس نیست."
+                return None, "آدرس داده شده عکس نیست."
             folder = Path("images")
             folder.mkdir(exist_ok=True)
             path = folder / f"{image_name}"
@@ -104,9 +107,22 @@ class Data:
                </html>"""
         except requests.exceptions.HTTPError as e:
             return False, f" خطا: {e.response.status_code}"
+        except requests.exceptions.MissingSchema:
+            return False, "ادرس پیدا نشد."
         except requests.exceptions.Timeout:
             return False, "زمان تمام شد."
         except requests.exceptions.ConnectionError:
             return False, f" اتصال برقرار نشد. "
         except requests.exceptions.RequestException:
             return False, "ارتباط برنامه با سایت یا سرور با مشکل مواجه شد."
+
+def maek_logger(name, file_name, level):
+    log = logging.getLogger(name)
+    if log.handlers:
+        return log
+    log.setLevel(level)
+    handler = logging.FileHandler(file_name, encoding="utf-8")
+    handler.setFormatter(logging.Formatter(FORMAT, datefmt=DATE_FORMAT))
+    log.addHandler(handler)
+    log.propagate = False
+    return log

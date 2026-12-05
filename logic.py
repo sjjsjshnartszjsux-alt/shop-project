@@ -24,7 +24,7 @@ def delete_product(identifier):
         data = load_products()
         bool_1 ,corrected = check_identifier(identifier)
         if not bool_1:
-            return False, corrected
+            return None, corrected
         data.pop(str(corrected))
         return True, data
     except KeyError as e:
@@ -34,9 +34,8 @@ def json_stock(products, quantity, stock_new):
     data = load_products()
     if not products in data:
         return False, "شناسه پیدا نشد."
-    ids = data[products].get("stock")
-    if int(ids) == int(quantity):
-        data[products].update({"stock":int(stock_new)})
-        return True, data
-    else:
-        return False, "شناسه اشتباه است."
+    for row in data:
+        if int(row[products].get("stock")) == int(quantity):
+            data[products].update({"stock":int(stock_new)})
+            return True, data
+    return False, "تعداد بروزرسانی نشد."
