@@ -2,6 +2,7 @@
 __pycache__/
 .idea/
 *.csv
+errors_message/
 products.json
 data_new.json
 images/
@@ -10,3 +11,4 @@ basket/
 *.xlsx
 /pay.txt
 *.log
+website/

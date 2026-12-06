@@ -4,16 +4,10 @@ from pathlib import Path
 from openpyxl import load_workbook
 from storage import log_complete
 
-
-def calc_total(price: int, count: int) -> int:
-    return price * count
-
-
 def _check_csv_file(csv_path: Path) -> None:
     with open(csv_path, "r", newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         rows = list(reader)
-
     if len(rows) == 0:
         return
 
@@ -21,7 +15,7 @@ def _check_csv_file(csv_path: Path) -> None:
     if "name" in first_row and "price" in first_row:
         for r in rows:
             assert len(r["name"].strip()) >= 3
-            assert int(r["price"]) >= 100
+            assert int(r["price"]) > 999
             assert int(r["id"]) >= 1
             assert int(r["number"]) >= 1
     else:
@@ -56,8 +50,7 @@ def _check_xlsx_file(xlsx_path: Path) -> None:
         assert header[5] == "جمع"
         for row in all_rows[1:]:
             if row and row[0] not in (None, "فروش شما در هر کالا:", "تعداد همه کالا فروخته شده:"):
-                if row[1] is not None and row[3] is not None and row[5] is not None:
-                    assert calc_total(int(row[1]), int(row[3])) == int(row[5])
+                    assert row[1] * row[3] == row[5]
 
 
 def test_project_outputs() -> None:

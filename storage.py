@@ -1,7 +1,7 @@
 # storage.py----------------------
 import json, csv, os, logging
-from models import maek_logger
 from pathlib import Path
+from logging_setup import maek_logger
 def load_products(name_file = "products.json"):
     try:
         with open(name_file,"r",encoding="utf-8") as f:
@@ -25,6 +25,7 @@ def save_store_csv(data, filename="store.csv"):
             wri.writerows(data)
         else:
             wri.writerow(data)
+
 def log_complete():
     folder = Path("errors_message")
     folder.mkdir(exist_ok=True)
@@ -43,3 +44,4 @@ def log_complete():
             data_error.writeheader()
     log_errors = maek_logger("shop_error", file_name, logging.ERROR)
     return log_mass, log_errors, put, file_name
+

@@ -1,4 +1,5 @@
 # shop_project.py---------------
+from storage import log_complete
 from handlers import (store_option_1,store_option_2,store_option_3,
                       store_option_4,store_option_6,store_option_7,store_option_8,store_option_9,
                       store_option_10,store_option_11,store_option_12,store_option_13)
@@ -38,5 +39,8 @@ def main():
                 store_option_13()
     except KeyboardInterrupt:
         return
+    except Exception:
+        return
 if __name__ == "__main__":
+    log_mass, log_errors, address_file_mass, address_file_error = log_complete()
     main()

@@ -1,12 +1,12 @@
 # handlers.py--------------------
 from validators import check_price,check_identifier,check_stock,check_name
-from storage import load_products,save_products,save_store_csv,log_complete
+from storage import load_products,save_products,save_store_csv
 from logic import add_product,delete_product,json_stock,find_product
 from models import Product,Data
 from reports import export_excel,export_perfect
 from pathlib import Path
 import csv, webbrowser,requests,json,os
-log_mass, log_errors, address_file_mass, address_file_error = log_complete()
+from shop_project import log_mass, log_errors, address_file_mass, address_file_error
 
 def store_option_1():
     print("برای بازگشت 0 را وارد کنید.")
@@ -119,10 +119,12 @@ def store_option_4():
             bool_3, data_stock = json_stock(str(identifier_end),quantity,stock_end)
             if not bool_3:
                 print(data_stock,"\n")
+                if isinstance(bool_3,bool):
+                    log_errors.error(data_stock)
                 store_option_4()
                 return
             save_products(data_stock)
-            log_mass.info(f"کالا با نام %s تعداد آن تعقیر کرد. ",row["name"], stock)
+            log_mass.info(f"کالا با نام %s تعداد آن %s تعقیر کرد. ",row["name"], stock)
             print("موجودی این کالا ذخیره شد." ,"\n")
             return
     print("تعداد الان کالا صحیح نیست.","\n")
@@ -228,6 +230,7 @@ def store_option_8():
     if confirm == "تایید":
         save_products({})
         log_mass.info("انبار پاک شد.")
+        print("انبار پاک شد.")
     else:
         print("پاک نشد.", "\n")
 def store_option_9():
@@ -296,9 +299,9 @@ def store_option_11():
                     log_errors.error(masse_2)
                 store_option_11()
                 return
-            folder_new = Path("website")
-            folder_new.mkdir(exist_ok=True)
-            page = folder_new / Path("card.html")
+            folder_min = Path("website")
+            folder_min.mkdir(exist_ok=True)
+            page = folder_min / Path("card.html")
             page.write_text(masse_2,encoding="utf-8")
             webbrowser.open(page.resolve().as_uri())
             return
@@ -329,9 +332,9 @@ def store_option_12():
             webbrowser.open(pa.resolve().as_uri())
             return
         elif massage == "jpg" or massage == "png":
-            folder = Path("images")
-            folder.mkdir(exist_ok=True)
-            path = folder / Path(f"new_photo.{massage}")
+            folder_min = folder_new / Path("images")
+            folder_min.mkdir(exist_ok=True)
+            path = folder_min / Path(f"new_12_photo.{massage}")
             path.write_bytes(r.content)
             webbrowser.open(path.resolve().as_uri())
             return

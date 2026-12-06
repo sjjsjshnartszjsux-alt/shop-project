@@ -79,10 +79,15 @@ def export_perfect(path, address_file):
     ws.sheet_view.rightToLeft = True
     ws.append(["نام","قیمت","ایدی","تعداد","ادرس","جمع"])
     sum_new = 0
-    data_new = load_products()
-    if not data_new:
-        return None, "انبار خالی است."
-    for row, dic in data_new.items():
+    data_json = list(load_products())
+    try:
+        with open(address_file,"r",newline="",encoding="utf-8-sig") as fi:
+            data_csv = list(csv.DictReader(fi))
+    except FileNotFoundError:
+        return None, "سبد خریدها خالی است."
+    if len(data_json) == 0 or len(data_csv) == 0:
+        return None, "سبد فروش یا خرید خالی است."
+    for row, dic in load_products().items():
         name = dic["name"]
         price = int(dic["price"])
         new_id = int(row)

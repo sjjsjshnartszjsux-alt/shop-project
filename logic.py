@@ -34,8 +34,10 @@ def json_stock(products, quantity, stock_new):
     data = load_products()
     if not products in data:
         return False, "شناسه پیدا نشد."
-    for row in data:
-        if int(row[products].get("stock")) == int(quantity):
+    try:
+        if int(data[products]["stock"]) == int(quantity):
             data[products].update({"stock":int(stock_new)})
             return True, data
-    return False, "تعداد بروزرسانی نشد."
+        return None, "تعداد بروزرسانی نشد."
+    except KeyError as e:
+        return False, f"خطا == {e}"

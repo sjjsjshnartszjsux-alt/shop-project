@@ -1,10 +1,7 @@
 # models.py-----------
-from hashlib import new
-
 import requests,html,logging
 from pathlib import Path
-FORMAT = "%(asctime)s , %(levelname)s , %(message)s"
-DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
+
 STYLE = """
 .card { width: 260px; padding: 12px; border: 1px solid #ccc; border-radius: 12px; }
 .card img { width: 100%; border-radius: 8px; }
@@ -77,14 +74,16 @@ class Data:
 
     def photo(self,image_name,name,price,x):
         try:
-            r = requests.get(url=self.address, timeout=15)
+            r = requests.get(url=self.address, timeout=20)
             r.raise_for_status()
             data = {"image/jpeg": "jpg", "image/png": "png"}
             con = r.headers.get("Content-Type","").split(";")[0]
             new = data.get(con)
             if new is None:
                 return None, "آدرس داده شده عکس نیست."
-            folder = Path("images")
+            folder_web = Path("website")
+            folder_web.mkdir(exist_ok=True)
+            folder = folder_web / Path("images")
             folder.mkdir(exist_ok=True)
             path = folder / f"{image_name}"
             with open(path,"wb") as f:
@@ -98,7 +97,7 @@ class Data:
                </head>
                <body>
                <div class="card">
-               <img src="{path}" alt="">
+               <img src="images/{image_name}" alt="">
                <h2>{html.escape(name)}</h2>
                <p>قیمت: {price:,}</p>
                <p>تعداد: {x}</p>
@@ -115,14 +114,3 @@ class Data:
             return False, f" اتصال برقرار نشد. "
         except requests.exceptions.RequestException:
             return False, "ارتباط برنامه با سایت یا سرور با مشکل مواجه شد."
-
-def maek_logger(name, file_name, level):
-    log = logging.getLogger(name)
-    if log.handlers:
-        return log
-    log.setLevel(level)
-    handler = logging.FileHandler(file_name, encoding="utf-8")
-    handler.setFormatter(logging.Formatter(FORMAT, datefmt=DATE_FORMAT))
-    log.addHandler(handler)
-    log.propagate = False
-    return log
