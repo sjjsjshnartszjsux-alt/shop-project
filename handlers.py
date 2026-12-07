@@ -407,6 +407,7 @@ def store_option_13():
             store_option_13()
             return
         webbrowser.open(path_2.resolve().as_uri())
+        print(massage_2, "\n")
     elif new == "3":
         folder_2 = Path("basket")
         folder_2.mkdir(exist_ok=True)
@@ -419,6 +420,7 @@ def store_option_13():
             store_option_13()
             return
         webbrowser.open(path_new.resolve().as_uri())
+        print(mass, "\n")
     elif new == "4":
         folder_2 = Path("basket")
         folder_2.mkdir(exist_ok=True)
@@ -431,3 +433,4 @@ def store_option_13():
             store_option_13()
             return
         webbrowser.open(path_3.resolve().as_uri())
+        print(mass, "\n")

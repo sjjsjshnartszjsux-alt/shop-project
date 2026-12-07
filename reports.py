@@ -136,6 +136,6 @@ def export_perfect(path, address_file):
     ws.freeze_panes = "A2"
     try:
         wb.save(path)
-        return True, ""
+        return True, "اطلاعات ذخیره شد."
     except PermissionError:
         return False, "فایل در اکسل باز است."

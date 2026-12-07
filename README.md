@@ -3,7 +3,7 @@
 `shop-project` یک برنامهٔ خط فرمان (CLI) فارسی توسعه‌یافته با زبان **Python** برای مدیریت موجودی کالاها، شبیه‌سازی فرایند خرید، جستجو، تولید کارت محصول HTML، دریافت محتوای وب و تهیهٔ گزارش‌های تحلیلی در قالب **Excel** است. این پروژه با **ماژول‌های جدا** برای بخش‌های تعامل با کاربر، منطق برنامه، مدل‌ها، ذخیره‌سازی، اعتبارسنجی، ثبت رخدادها و گزارش‌گیری پیاده‌سازی شده است.
 
 **مخزن GitHub:**
-https://www.google.com/search?q=https://github.com/sjjsjshnartszjsux-alt/shop-project
+https://github.com/sjjsjshnartszjsux-alt/shop-project
 
 ---
 
@@ -49,11 +49,11 @@ https://www.google.com/search?q=https://github.com/sjjsjshnartszjsux-alt/shop-pr
 - **Python 3**
 
 **وابستگی‌های اصلی (`requirements.txt`):**
-- `requests`: ارسال درخواست‌های HTTP/HTTPS، بررسی نوع محتوا (`Content-Type`) و دریافت فایل‌های وب
-- `openpyxl`: ایجاد، قالب‌بندی و ذخیره‌سازی گزارش‌های Excel (`.xlsx`)
+- `requests==2.34.2`: ارسال درخواست‌های HTTP/HTTPS، بررسی نوع محتوا (`Content-Type`) و دریافت فایل‌های وب
+- `openpyxl==3.1.5`: ایجاد، قالب‌بندی و ذخیره‌سازی گزارش‌های Excel (`.xlsx`)
 
 **وابستگی‌های توسعه و تست (`requirements-dev.txt`):**
-- `pytest`: اجرای تست‌های خودکار پروژه
+- `pytest==9.2.0`: اجرای تست‌های خودکار پروژه
 
 **ماژول‌های استاندارد پایتون:**
 - `json` و `csv`: ذخیره‌سازی و بازیابی ساختاریافتهٔ داده‌ها
@@ -77,7 +77,7 @@ shop-project/
 ├── logic.py                # توابع منطق برنامه (افزودن، جستجو، حذف و تغییر موجودی)
 ├── models.py               # کلاس‌های Product و Data (مدیریت کالا، فروش، دریافت از وب و ساخت کارت HTML)
 ├── reports.py              # تولید گزارش‌های Excel و محاسبهٔ آمار فروش و انبار
-├── requirements.txt        # وابستگی‌های اصلی پروژه (requests، openpyxl)
+├── requirements.txt        # وابستگی‌های اصلی پروژه (openpyxl، requests)
 ├── requirements-dev.txt    # وابستگی‌های توسعه و تست (pytest)
 ├── shop_project.py         # نقطهٔ شروع برنامه و حلقهٔ اصلی منو
 ├── storage.py              # خواندن و نوشتن فایل‌های JSON، CSV و راه‌اندازی فایل‌های لاگ
