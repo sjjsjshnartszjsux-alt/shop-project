@@ -1,13 +1,12 @@
 # handlers.py--------------------
 from validators import check_price,check_identifier,check_stock,check_name
-from storage import load_products,save_products,save_store_csv
+from storage import load_products,save_products,save_store_csv,log_complete
 from logic import add_product,delete_product,json_stock,find_product
 from models import Product,Data
 from reports import export_excel,export_perfect
 from pathlib import Path
 import csv, webbrowser,requests,json,os
-from shop_project import log_mass, log_errors, address_file_mass, address_file_error
-
+log_mass, log_errors, address_file_mass, address_file_error = log_complete()
 def store_option_1():
     print("برای بازگشت 0 را وارد کنید.")
     name = input("نام کالا: ").strip()

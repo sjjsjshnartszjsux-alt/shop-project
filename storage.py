@@ -36,12 +36,11 @@ def log_complete():
         with open(put, "w", newline="", encoding="utf-8") as f:
             data_add = csv.DictWriter(f, fieldnames=["زمان", "نوع", "پیام"])
             data_add.writeheader()
-    log_mass = maek_logger("shop_mass", put, logging.INFO)
+    log_mass_new = maek_logger("shop_mass", put, logging.INFO)
     file_is_new_2 = not os.path.exists(file_name) or os.path.getsize(file_name) == 0
     if file_is_new_2:
         with open(file_name, "w", newline="", encoding="utf-8") as f:
             data_error = csv.DictWriter(f, fieldnames=["زمان", "نوع", "پیام"])
             data_error.writeheader()
-    log_errors = maek_logger("shop_error", file_name, logging.ERROR)
-    return log_mass, log_errors, put, file_name
-
+    log_errors_new = maek_logger("shop_error", file_name, logging.ERROR)
+    return log_mass_new, log_errors_new, put, file_name

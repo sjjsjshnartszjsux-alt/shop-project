@@ -1,7 +1,6 @@
 # models.py-----------
-import requests,html,logging
+import requests,html
 from pathlib import Path
-
 STYLE = """
 .card { width: 260px; padding: 12px; border: 1px solid #ccc; border-radius: 12px; }
 .card img { width: 100%; border-radius: 8px; }

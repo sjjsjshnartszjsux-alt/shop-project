@@ -39,8 +39,10 @@ def main():
                 store_option_13()
     except KeyboardInterrupt:
         return
-    except Exception:
-        return
 if __name__ == "__main__":
     log_mass, log_errors, address_file_mass, address_file_error = log_complete()
-    main()
+    try:
+        main()
+    except Exception:
+        print("خطای قیر منتظره رخ داد.")
+        log_errors.critical("خطای قیر منتظره رخ داد.")
