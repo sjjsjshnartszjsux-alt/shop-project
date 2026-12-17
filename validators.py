@@ -30,3 +30,17 @@ def check_name(name):
     if len(name) < 3:
         return False, "نام نباید کمتر از 3 کاراکتر باشد."
     return True , name
+
+def check_code(code:str):
+    if code == "":
+        return None, ""
+    try:
+        if len(code) > 3:
+            _ = int(code)
+    except ValueError:
+        return False, "کد فقط باید عدد باشد."
+    if int(code) < 100:
+        return False, "کد ارسال شده کمتر از 100 نباید باشد."
+    if len(code) <= 4:
+        return False, "کد نباید 4 کاراکتر یا کمتر از ان باشد."
+    return True, ""

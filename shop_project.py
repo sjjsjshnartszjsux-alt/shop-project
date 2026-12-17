@@ -1,5 +1,6 @@
 # shop_project.py---------------
-from storage import log_complete
+import asyncio
+from logging_data import log_complete
 from handlers import (store_option_1,store_option_2,store_option_3,
                       store_option_4,store_option_6,store_option_7,store_option_8,store_option_9,
                       store_option_10,store_option_11,store_option_12,store_option_13)
@@ -32,17 +33,18 @@ def main():
             elif options_store == "10":
                 store_option_10()
             elif options_store == "11":
-                store_option_11()
+                asyncio.run(store_option_11())
             elif options_store == "12":
-                store_option_12()
+                asyncio.run(store_option_12())
             elif options_store == "13":
                 store_option_13()
     except KeyboardInterrupt:
         return
 if __name__ == "__main__":
-    log_mass, log_errors, address_file_mass, address_file_error = log_complete()
+    _, log_errors, address_file_mass, address_file_error = log_complete()
     try:
         main()
-    except Exception:
-        print("خطای قیر منتظره رخ داد.")
-        log_errors.critical("خطای قیر منتظره رخ داد.")
+    except Exception as e:
+        error = type(e)
+        print(f" خطای غیر منتظره رخ داد.\n",f"\n {e} \n نوع \n {error} ")
+        log_errors.critical("خطای %s رخ داد. %s",error, e)
