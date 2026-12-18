@@ -1,6 +1,7 @@
 # shop_project.py---------------
 import asyncio
 from logging_data import log_complete
+from storage import load_products
 from handlers import (store_option_1,store_option_2,store_option_3,
                       store_option_4,store_option_6,store_option_7,store_option_8,store_option_9,
                       store_option_10,store_option_11,store_option_12,store_option_13)
@@ -31,7 +32,7 @@ def main():
             elif options_store == "9":
                 store_option_9()
             elif options_store == "10":
-                store_option_10()
+                store_option_10(load_products())
             elif options_store == "11":
                 asyncio.run(store_option_11())
             elif options_store == "12":

@@ -18,19 +18,16 @@ def store_option_1():
         bool_1, name_end = check_name(name)
         if not bool_1 == True:
             print(name_end,"\n")
-            store_option_1()
             return
         price = input("قیمت کالا: ").strip()
         bool_1 , price_end = check_price(price)
         if not bool_1:
             print(price_end,"\n")
-            store_option_1()
             return
         stock_commodity = input("موجودی کالا: ").strip()
         bool_3, stock_commodity_end = check_stock(stock_commodity)
         if not bool_3:
             print(stock_commodity_end)
-            store_option_1()
             return
         cvb = input("این کالا کد تخفیف داشته باشد(بله/خیر): ")
         mind = 0
@@ -45,7 +42,6 @@ def store_option_1():
                 print(mass,"\n")
                 if isinstance(ok, bool):
                     log_errors.error(mass)
-                store_option_1()
                 return
             if mass == "html":
                 print("این ادرس وارد شده صفحه است نه عکس.","ذخیره نشد.\t","\n")
@@ -112,7 +108,6 @@ def store_option_3():
         print(data_end,"\n")
         if isinstance(bool_1,bool):
             log_errors.error(data_end)
-        store_option_3()
         return
     else:
         for row, data_json in load_products().items():
@@ -131,7 +126,6 @@ def store_option_4():
     bool_1 , identifier_end = check_identifier(identifier)
     if not bool_1:
         print(identifier_end,"\n")
-        store_option_4()
         return
     quantity = input("تعداد الان کالا: ").strip()
     for a,row in load_products().items():
@@ -140,14 +134,12 @@ def store_option_4():
             bool_4 ,stock_end = check_stock(stock)
             if not bool_4:
                 print(stock_end,"\n")
-                store_option_4()
                 return
             bool_3, data_stock = json_stock(str(identifier_end),quantity,stock_end)
             if not bool_3:
                 print(data_stock,"\n")
                 if isinstance(bool_3,bool):
                     log_errors.error(data_stock)
-                store_option_4()
                 return
             save_products(data_stock)
             log_mass.info(f"کالا با نام %s تعداد آن %s تعقیر کرد. ",row["name"], stock)
@@ -164,7 +156,6 @@ def store_option_6():
     bool_1, new_name = check_name(name)
     if not bool_1:
         print(new_name,"\n")
-        store_option_6()
         return
     data_json = load_products()
     if data_json == {}:
@@ -181,14 +172,12 @@ def store_option_6():
             ok, mass = check_code(dis_new)
             if not ok and mass != "":
                 print(mass,"\n")
-                store_option_6()
                 return
             lev_new = 0
             if dis_new != "" and not (dis in ("ندارد","")):
                 ok_new, lev = disco_data_2(dis_new)
                 if not ok_new:
                     print(lev,"\n")
-                    store_option_6()
                     return
                 if isinstance(lev,int):
                     lev_new += lev
@@ -201,17 +190,16 @@ def store_option_6():
             if not bool_3:
                 print("کالا خریداری نشد.")
                 print(pol_2, "\n")
-                store_option_6()
                 return
             if pol_2 != "0":
                 print("کد تخفیف اعمال شد.")
                 print(f"%{pol_2}")
-            elif pol_2 == "":
+            else:
                 print(f"%{pol_2}تخفیف: ")
-            tai = input("برای ادامه تایید کنید: ").strip()
-            if tai != "تایید" or tai != "بله":
-                print("خرید انجام نشد.")
-                return
+                tai = input("برای ادامه تایید کنید: ").strip()
+                if not tai in ("تایید","بله"):
+                    print("خرید انجام نشد.")
+                    return
             data_csv = d.to_data()
             new_json = data_csv.pop("stock")
             data_csv["id"] = int(a)
@@ -244,7 +232,6 @@ def store_option_7():
     bol_1, name_new = check_name(name)
     if not bol_1:
         print(name_new,"\n")
-        store_option_7()
         return
     try:
         fol_name = []
@@ -258,9 +245,11 @@ def store_option_7():
                 print("نام پیدا نشد.")
                 return
             with open("store.csv", "w", newline="", encoding="utf-8-sig") as new_file:
-                wri = csv.DictWriter(new_file,fieldnames=["name","price","id","number","address"])
+                wri = csv.DictWriter(new_file,fieldnames=["name","price","id","number","address","Discount"])
                 wri.writeheader()
                 for row in memory:
+                    if row.get("Discount","") == "":
+                        row["Discount"] = '0'
                     if row["name"] != name_new:
                         wri.writerow(row)
             with open("store.csv", "r", newline="", encoding="utf-8-sig") as file:
@@ -301,7 +290,7 @@ def store_option_9():
         if not lis:
             print("{}","\n")
 
-def store_option_10(data_json = load_products()):
+def store_option_10(data_json):
     print("برای خروج 0 را وارد کنید.")
     name_csv = input("نام کالا: ").strip()
     if name_csv == "0":
@@ -309,7 +298,6 @@ def store_option_10(data_json = load_products()):
     bool_2, new_name_csv = check_name(name_csv)
     if not bool_2:
         print(new_name_csv,"\n")
-        store_option_10()
         return
     bool_3, json_pc_2 = find_product(new_name_csv)
     for key,json_pc_1 in data_json.items():
@@ -408,7 +396,6 @@ def store_option_13():
             print(massage)
             if isinstance(ok,bool):
                 log_errors.error(massage)
-            store_option_13()
             return
         webbrowser.open(path_1.resolve().as_uri())
     elif new == "2":
@@ -421,7 +408,6 @@ def store_option_13():
             print(massage_2,"\n")
             if isinstance(ok_1,bool):
                 log_errors.error(massage_2)
-            store_option_13()
             return
         webbrowser.open(path_2.resolve().as_uri())
         print(massage_2, "\n")
@@ -434,7 +420,6 @@ def store_option_13():
             print(mass, "\n")
             if isinstance(ok,bool):
                 log_errors.error(mass)
-            store_option_13()
             return
         webbrowser.open(path_new.resolve().as_uri())
         print(mass, "\n")
@@ -447,7 +432,6 @@ def store_option_13():
             print(mass,"\n")
             if isinstance(ok,bool):
                 log_errors.error(mass)
-            store_option_13()
             return
         webbrowser.open(path_3.resolve().as_uri())
         print(mass, "\n")

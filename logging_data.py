@@ -65,7 +65,7 @@ class CsvHandler(logging.Handler):
                 if is_new:
                     writer.writerow(["زمان", "نوع", "پیام"])
                 when = datetime.fromtimestamp(record.created).strftime("%Y-%m-%d %H:%M:%S")
-                writer.writerows([when, record.levelname, record.getMessage()])
+                writer.writerow([when, record.levelname, record.getMessage()])
         except Exception:
             self.handleError(record)
 
