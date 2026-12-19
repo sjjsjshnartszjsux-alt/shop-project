@@ -1,8 +1,7 @@
 # logic.py-----------
 from storage import load_products
 from validators import check_identifier
-import csv, aiohttp, os
-from aiohttp_socks import ProxyConnector
+import csv
 def add_product(data, name, price, stock, address, discount):
     ids = [int(key) for key in data]
     new_id = str(max(ids, default=0) + 1)
@@ -31,7 +30,8 @@ def delete_product(identifier):
     except KeyError as e:
         return False, f" پبدا نشد: {e} "
 
-def json_stock(products, quantity, stock_new, data= load_products()):
+def json_stock(products, quantity, stock_new):
+    data = load_products()
     if not products in data:
         return False, "شناسه پیدا نشد."
     try:
@@ -41,7 +41,3 @@ def json_stock(products, quantity, stock_new, data= load_products()):
         return None, "تعداد بروزرسانی نشد."
     except KeyError as e:
         return False, f"خطا == {e}"
-
-async def session_data(proxy= os.getenv("PROXY_URL")):
-    con = ProxyConnector.from_url(proxy) if proxy else None
-    return aiohttp.ClientSession(connector=con, timeout=aiohttp.ClientTimeout(total=20))

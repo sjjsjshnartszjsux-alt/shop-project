@@ -1,6 +1,11 @@
 # storage.py----------------------
 import json, csv, os, aiohttp, asyncio
 from pathlib import Path
+from aiohttp_socks import ProxyConnector
+
+async def session_data(proxy= os.getenv("PROXY_URL")):
+    con = ProxyConnector.from_url(proxy) if proxy else None
+    return aiohttp.ClientSession(connector=con, timeout=aiohttp.ClientTimeout(total=20))
 
 def load_products(name_file = "products.json"):
     try:
@@ -30,7 +35,8 @@ async def min_suffix(mass,address:str):
     folder_new = Path("website")
     folder_new.mkdir(exist_ok=True)
     try:
-        async with aiohttp.ClientSession() as sess:
+        session = await session_data()
+        async with session as sess:
             async with sess.get(url=address,timeout=aiohttp.ClientTimeout(total=30)) as res:
                 if mass == "html" or mass == "txt":
                     pat = folder_new / Path(f"pay.{mass}")

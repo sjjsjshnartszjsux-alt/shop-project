@@ -6,7 +6,7 @@ from models import Product,Data
 from reports import export_excel,export_perfect
 from pathlib import Path
 from logging_data import disco_data_1, disco_data_2, log_complete
-import csv, webbrowser,os,asyncio
+import csv, webbrowser, os, asyncio
 log_mass, log_errors, address_file_mass, address_file_error = log_complete()
 
 def store_option_1():
@@ -168,17 +168,24 @@ def store_option_6():
             d = Product(**data)
             quantity = input("تعداد کالای که می خواهید: ").strip()
             print("اگر کالا کد تخفیف ندارد یا شما کد تخفیف ندارید Enter کنید.")
-            dis_new = input("کد_تخفیف: ").strip()
-            ok, mass = check_code(dis_new)
+            dis_code = input("کد_تخفیف: ").strip()
+            ok, mass = check_code(dis_code)
             if not ok and mass != "":
                 print(mass,"\n")
                 return
             lev_new = 0
-            if dis_new != "" and not (dis in ("ندارد","")):
-                ok_new, lev = disco_data_2(dis_new)
+            if dis_code != "" and not (dis in ("ندارد","")):
+                ok_new, lev = disco_data_2(dis_code)
                 if not ok_new:
                     print(lev,"\n")
-                    return
+                    if isinstance(ok_new,bool):
+                        log_errors.error(lev)
+                        return
+                    else:
+                        tai = input("برای ادامه خرید تایید کنید: ").strip()
+                        if not tai in ("تایید", "بله"):
+                            print("خرید انجام نشد.")
+                            return
                 if isinstance(lev,int):
                     lev_new += lev
             else:
@@ -196,10 +203,6 @@ def store_option_6():
                 print(f"%{pol_2}")
             else:
                 print(f"%{pol_2}تخفیف: ")
-                tai = input("برای ادامه تایید کنید: ").strip()
-                if not tai in ("تایید","بله"):
-                    print("خرید انجام نشد.")
-                    return
             data_csv = d.to_data()
             new_json = data_csv.pop("stock")
             data_csv["id"] = int(a)
@@ -349,7 +352,7 @@ async def store_option_11():
 
 async def store_option_12():
     print("برای خروج 0 وارد کنید.")
-    data = input("آدرس سایت را وارد کنید: ").strip()
+    data = input("آدرس سایت: ").strip()
     if data == "0":
         return
     d = Data(data)
@@ -415,9 +418,13 @@ def store_option_13():
         folder_2 = Path("basket")
         folder_2.mkdir(exist_ok=True)
         path_new = folder_2 / Path("data_try_3.xlsx")
+        print(path_new, "مسیر","\n")
         ok, mass = export_perfect(path_new, address_file_mass)
         if not ok:
-            print(mass, "\n")
+            if mass == str(address_file_mass):
+                print("برای گزارش اطلاعات هنوز اطلاعاتی ثبت نشده است.","\n")
+            else:
+                print(mass, "\n")
             if isinstance(ok,bool):
                 log_errors.error(mass)
             return
@@ -427,9 +434,13 @@ def store_option_13():
         folder_2 = Path("basket")
         folder_2.mkdir(exist_ok=True)
         path_3 = folder_2 / Path("data_try_4.xlsx")
+        print(path_3, "مسیر", "\n")
         ok, mass = export_perfect(path_3, address_file_error)
         if not ok:
-            print(mass,"\n")
+            if mass == str(address_file_error):
+                print("برای گزارش خطا هنوز خطای ثبت نشده است.","\n")
+            else:
+                print(mass, "\n")
             if isinstance(ok,bool):
                 log_errors.error(mass)
             return

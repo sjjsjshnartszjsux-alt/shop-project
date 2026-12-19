@@ -62,10 +62,13 @@ def export_perfect(path, address_file):
         ws.title = "گزارش"
         ws.sheet_view.rightToLeft = True
         ws.append(["زمان","نوع","پیام"])
-        with open(address_file, "r",newline="", encoding="utf-8") as file:
-            data = list(csv.DictReader(file))
-        if len(data) == 0:
-            return None, "فایل خالی است."
+        try:
+            with open(address_file, "r",newline="", encoding="utf-8") as file:
+                data = list(csv.DictReader(file))
+                if len(data) == 0:
+                    return None, "فایل خالی است."
+        except FileNotFoundError:
+            return False, str(address_file)
         for row_2 in data:
             ws.append([row_2["زمان"], row_2["نوع"], row_2["پیام"]])
         try:

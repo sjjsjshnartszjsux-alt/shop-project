@@ -1,8 +1,8 @@
 # models.py-----------
 import html, aiohttp, asyncio
 from pathlib import Path
+from storage import session_data
 
-from logic import session_data
 STYLE = """
 .card { width: 260px; padding: 12px; border: 1px solid #ccc; border-radius: 12px; }
 .card img { width: 100%; border-radius: 8px; }
@@ -27,9 +27,6 @@ class Product:
         return True, ""
 
     def can_afford(self, money_user,x, dio:int):
-        ok, mess = self.sell(str(x))
-        if not ok and mess != "":
-            return False, mess
         if not money_user.isdigit():
             return False, "پول فقط باید عدد باشد."
         if int(money_user) <= 0:
@@ -40,6 +37,9 @@ class Product:
             self.price = int(self.price) * (100 - dio) // 100
             if money < 0:
                 return False, "پول شما برای خرید کافی نیست"
+            ok, mess = self.sell(str(x))
+            if not ok and mess != "":
+                return False, mess
             return True, f"{dio}"
         else:
             total = int(self.price) * int(x)
@@ -87,6 +87,10 @@ class Data:
         except asyncio.TimeoutError:
             return False, "زمان تمام شد."
     async def photo(self,image_name,name,price,x):
+        if not self.address:
+            return None, "ادرس وارد نشد."
+        if not self.address.startswith("https://"):
+            return None, "ادرس باید: {...//:https} شروع شود."
         folder_web = Path("website")
         folder_web.mkdir(exist_ok=True)
         folder = folder_web / Path("images")

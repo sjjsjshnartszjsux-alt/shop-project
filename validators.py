@@ -34,13 +34,8 @@ def check_name(name):
 def check_code(code:str):
     if code == "":
         return None, ""
-    try:
-        if len(code) > 3:
-            _ = int(code)
-    except ValueError:
-        return False, "کد فقط باید عدد باشد."
-    if int(code) < 100:
-        return False, "کد ارسال شده کمتر از 100 نباید باشد."
-    if len(code) <= 4:
-        return False, "کد نباید 4 کاراکتر یا کمتر از ان باشد."
+    if not code.isdigit():
+        return False, "کد فقط باید عدد باشد"
+    if len(code) <= 5:
+        return False, "کد نباید 5 کاراکتر یا کمتر از ان باشد."
     return True, ""

@@ -3,11 +3,12 @@ from pathlib import Path
 from openpyxl import load_workbook
 from logic import json_stock, find_product
 from handlers import store_option_7, store_option_8, store_option_1, store_option_10
-from logging_data import log_complete
+from logging_data import log_complete, disco_data_1
 from models import Product
 from validators import check_code
-from logging_data import disco_data_1
-FIELDS = ["name", "price", "id", "number", "address"]
+from reports import export_excel
+
+FIELDS = ["name", "price", "id", "number", "address","Discount"]
 
 @pytest.fixture(autouse=True)
 def silence_logs():
@@ -23,8 +24,8 @@ def shop_dir(tmp_path, monkeypatch):
 @pytest.fixture
 def store_csv(shop_dir):
     rows = [
-        {"name": "شال", "price": 80000, "id": 2, "number": 1, "address": ""},
-        {"name": "پیراهن", "price": 120000, "id": 3, "number": 2, "address": "https://cdn.dayano.com/theTba-Contents/UserFiles/Products/NewTheme/33669/5643eebe-6c28-42f3-836c-1ce32826b89b.jpg"},
+        {"name": "شال", "price": 80000, "id": 2, "number": 1, "address": "","Discount":"20"},
+        {"name": "پیراهن", "price": 120000, "id": 3, "number": 2, "address": "https://cdn.dayano.com/theTba-Contents/UserFiles/Products/NewTheme/33669/5643eebe-6c28-42f3-836c-1ce32826b89b.jpg","Discount":"0"},
     ]
     with open("store.csv", "w", newline="", encoding="utf-8-sig") as f:
         writer = csv.DictWriter(f, fieldnames=FIELDS)
@@ -90,7 +91,6 @@ def _check_xlsx_file(xlsx_path: Path) -> None:
             if row and row[0] not in (None, "فروش شما در هر کالا:", "تعداد همه کالا فروخته شده:"):
                     assert row[1] * row[3] == row[5]
 
-
 def test_project_outputs(shop_dir,monkeypatch,capsys,store_csv) -> None:
     data = {"1": {"name": "شال", "price": 80000, "stock": 5, "address": ""}}
     push = shop_dir / "products.json"
@@ -134,6 +134,9 @@ def test_project_outputs(shop_dir,monkeypatch,capsys,store_csv) -> None:
     assert isinstance(mess_4,dict)
     ok_5, mess_5 = check_code("798985")
     assert ok_5 == True
+    ok_6, mess_6 = export_excel("store.csv")
+    assert ok_6 == True
+    assert mess_6 == ""
 
 
 
