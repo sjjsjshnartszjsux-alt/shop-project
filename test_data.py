@@ -2,7 +2,7 @@ import csv,os ,pytest, logging,json
 from pathlib import Path
 from openpyxl import load_workbook
 from logic import json_stock, find_product
-from handlers import store_option_7, store_option_8, store_option_1, store_option_10
+from handlers import store_option_7, store_option_8, store_option_1, store_option_10, store_option_6
 from logging_data import log_complete, disco_data_1
 from models import Product
 from validators import check_code
@@ -106,10 +106,6 @@ def test_project_outputs(shop_dir,monkeypatch,capsys,store_csv) -> None:
         names = [row["name"] for row in csv.DictReader(f)]
     assert names == ["پیراهن"]
     capsys.readouterr()
-    monkeypatch.setattr("builtins.input", scripted(["تایید"]))
-    store_option_8()
-    assert "انبار پاک شد."in capsys.readouterr().out
-    capsys.readouterr()
     monkeypatch.setattr("builtins.input",scripted(["شلوار","9000000","7","بله","خیر","بله"]))
     store_option_1()
     assert "در انبار با اطلاعات ذخیره شد." in capsys.readouterr().out
@@ -126,7 +122,7 @@ def test_project_outputs(shop_dir,monkeypatch,capsys,store_csv) -> None:
     mind = disco_data_1()
     assert mind == 45
     capsys.readouterr()
-    monkeypatch.setattr("builtins.input",scripted(["شال"]))
+    monkeypatch.setattr("builtins.input",scripted(['شال']))
     store_option_10(data)
     assert "سبد خرید:" in capsys.readouterr().out
     ok_4, mess_4 = find_product("پیراهن")
@@ -134,10 +130,17 @@ def test_project_outputs(shop_dir,monkeypatch,capsys,store_csv) -> None:
     assert isinstance(mess_4,dict)
     ok_5, mess_5 = check_code("798985")
     assert ok_5 == True
+    capsys.readouterr()
+    monkeypatch.setattr("builtins.input",scripted(['شلوار','2','246548200','9999999999999999999999']))
+    store_option_6()
+    assert "فروخته شد." in capsys.readouterr().out
+    capsys.readouterr()
+    monkeypatch.setattr("builtins.input", scripted(["تایید"]))
+    store_option_8()
+    assert "انبار پاک شد." in capsys.readouterr().out
     ok_6, mess_6 = export_excel("store.csv")
     assert ok_6 == True
     assert mess_6 == ""
-
 
 
 def test_file():
