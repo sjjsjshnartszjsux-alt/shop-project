@@ -36,7 +36,7 @@ def main():
             elif options_store == "11":
                 asyncio.run(store_option_11())
             elif options_store == "12":
-                store_option_12()
+                asyncio.run(store_option_12())
             elif options_store == "13":
                 store_option_13()
     except KeyboardInterrupt:
@@ -48,4 +48,4 @@ if __name__ == "__main__":
     except Exception as e:
         error = type(e)
         print(f" خطای غیر منتظره رخ داد.\n",f"\n {e} \n نوع \n {error} ")
-        log_errors.critical("خطای %s رخ داد. %s",error, e)
+        log_errors.exception("خطای %s رخ داد. %s",error, e)

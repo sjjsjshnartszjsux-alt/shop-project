@@ -3,7 +3,11 @@ import json, csv, os, aiohttp, asyncio
 from pathlib import Path
 from aiohttp_socks import ProxyConnector
 
-async def session_data(proxy= os.getenv("PROXY_URL")):
+class SiteError(Exception):
+    pass
+
+async def session_data():
+    proxy = os.getenv("PROXY_URL")
     con = ProxyConnector.from_url(proxy) if proxy else None
     return aiohttp.ClientSession(connector=con, timeout=aiohttp.ClientTimeout(total=20))
 
@@ -16,12 +20,12 @@ def load_products(name_file = "products.json"):
     except json.decoder.JSONDecodeError:
         return {}
 
-def save_products(products,filename= "products.json"):
-    with open(filename,"w",encoding="utf-8") as f:
+def save_products(products,filename= "products.json",node="w"):
+    with open(filename,node,encoding="utf-8") as f:
         json.dump(products,f,ensure_ascii=False,indent=2)
 
 def save_store_csv(data, file_min:list ,filename="store.csv",state="a"):
-    file_is_new = not os.path.exists(filename) or os.path.getsize(filename) == 0
+    file_is_new = not os.path.exists(filename) or os.path.getsize(filename) == 0 or state == "w"
     with open(filename, state, newline="", encoding="utf-8-sig") as file:
         wri = csv.DictWriter(file, fieldnames=file_min)
         if file_is_new:
@@ -58,12 +62,12 @@ async def min_suffix(mass,address:str):
                         return True,push
 
     except aiohttp.ClientResponseError as e:
-        return False, f" خطا: {e.status}"
+        raise SiteError(f" خطا: {e.status}")
     except aiohttp.ServerTimeoutError:
-        return False, "زمان تمام شد."
+        raise SiteError("زمان انتظار سایت تمام شد.")
     except aiohttp.ClientConnectorError:
-        return False, "اتصال اینترنت قطع است."
+        raise SiteError("اتصال اینترنت قطع است.")
     except aiohttp.ClientError:
-        return False, "اتصال قطع شد."
+        raise SiteError("اتصال قطع شد.")
     except asyncio.TimeoutError:
-        return False, "زمان تمام شد."
+        raise SiteError("زمان تمام شد.")

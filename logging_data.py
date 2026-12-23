@@ -3,6 +3,7 @@ import os,csv,logging
 from storage import save_store_csv
 from pathlib import Path
 from datetime import datetime
+from models import ShopError
 # data_disco یخش
 
 def disco_data_1():
@@ -12,25 +13,25 @@ def disco_data_1():
     file = not os.path.exists(f"{push}/discount_data.csv") or os.path.getsize(f"{push}/discount_data.csv") == 0
     if file:
         mind += 45
-        dic_data = [{"کد": 246548200, "تخفیف": "5", "تعداد_مصرف": 5},
-                    {"کد": 9146217644, "تخفیف": "20", "تعداد_مصرف": 6},
-                    {"کد": 5770370012, "تخفیف": "25", "تعداد_مصرف": 3},
-                    {"کد": 1159858746, "تخفیف": "30", "تعداد_مصرف": 4},
-                    {"کد": 6304857333, "تخفیف": "10", "تعداد_مصرف": 4},
-                    {"کد": 574365738, "تخفیف": "15", "تعداد_مصرف": 7},
-                    {"کد": 564679301, "تخفیف": "35", "تعداد_مصرف": 6},
-                    {"کد": 45878864855, "تخفیف": "40", "تعداد_مصرف": 5},
-                    {"کد": 5884893883, "تخفیف": "45", "تعداد_مصرف": 2},
-                    {"کد": 85984578755, "تخفیف": "50", "تعداد_مصرف": 4}]
+        dic_data = [{"کد": 246548200, "تخفیف": 5, "تعداد_مصرف": 5},
+                    {"کد": 9146217644, "تخفیف": 20, "تعداد_مصرف": 6},
+                    {"کد": 5770370012, "تخفیف": 25, "تعداد_مصرف": 3},
+                    {"کد": 1159858746, "تخفیف": 30, "تعداد_مصرف": 4},
+                    {"کد": 6304857333, "تخفیف": 10, "تعداد_مصرف": 4},
+                    {"کد": 574365738, "تخفیف": 15, "تعداد_مصرف": 7},
+                    {"کد": 564679301, "تخفیف": 35, "تعداد_مصرف": 6},
+                    {"کد": 45878864855, "تخفیف": 40, "تعداد_مصرف": 5},
+                    {"کد": 5884893883, "تخفیف": 45, "تعداد_مصرف": 2},
+                    {"کد": 85984578755, "تخفیف": 50, "تعداد_مصرف": 4}]
         save_store_csv(dic_data, ["کد", "تخفیف", "تعداد_مصرف"], f"{push}/discount_data.csv", "w")
     else:
         mind += 45
     return mind
 
-def disco_data_2(dis_new):
+def disco_data_2(dis_new) -> int:
     lev = 0
     lis = []
-    ok = False
+    ok = []
     push = Path("arg_discount")
     push.mkdir(exist_ok=True)
     path = push / "discount_data.csv"
@@ -39,10 +40,10 @@ def disco_data_2(dis_new):
         with open(path, "r", newline="", encoding="utf-8-sig") as fil:
             dis_data = list(csv.DictReader(fil))
         if len(dis_data) == 0:
-            return None, "کالا خریداری نشد. \t کد تخفیفی ذخیره نشده است."
+            raise ShopError("کالا خریداری نشد. \t کد تخفیفی ذخیره نشده است.")
         for row in dis_data:
             if row["کد"] == dis_new:
-                ok += True
+                ok.append(row['کد'])
                 lev += int(row["تخفیف"])
                 cons = int(row["تعداد_مصرف"]) - 1
                 row.update({"تعداد_مصرف": cons})
@@ -50,10 +51,10 @@ def disco_data_2(dis_new):
                 lis.append(row)
         save_store_csv(lis, ["کد", "تخفیف", "تعداد_مصرف"], path, "w")
         if not ok:
-            return None, "کد شما پیدا نشد."
-        return ok, int(lev)
+            raise ShopError("کد شما پیدا نشد.")
+        return lev
     else:
-        return False, "خطا فایل کد های تخفیف موجود نیست."
+        raise ShopError("خطا فایل کد های تخفیف موجود نیست.")
 
 # logging بخش
 class CsvHandler(logging.Handler):

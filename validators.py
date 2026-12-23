@@ -39,3 +39,13 @@ def check_code(code:str):
     if len(code) <= 5:
         return False, "کد نباید 5 کاراکتر یا کمتر از ان باشد."
     return True, ""
+
+def check_quantity(quantity):
+    if not quantity.isdigit():
+        return None, "تعداد کالا را فقط باید عدد وارد کنید"
+    try:
+        if int(quantity) <= 0 or int(quantity) > 100:
+            return None, "تعداد کالا نباید 0 یا کمتر از ان باشد یا تعداد نباید بیشتر از 100 باشد."
+        return True,''
+    except ValueError:
+        return False,'خطا تعداد کالا را فقط باید عدد وارد کنید'
