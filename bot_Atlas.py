@@ -3,11 +3,12 @@ from aiogram import Bot, Dispatcher, Router, F
 from aiogram.filters import Command, CommandStart
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
-from aiogram.types import BufferedInputFile, Message, CallbackQuery
+from aiogram.types import BufferedInputFile, Message, CallbackQuery, FSInputFile
 from models import Data
 from storage import SiteError, min_suffix
 from dotenv import load_dotenv
 from aiogram.utils.keyboard import InlineKeyboardBuilder
+from pathlib import Path
 import asyncio, logging, aiogram, os
 
 load_dotenv()
@@ -80,16 +81,21 @@ async def _site_(message:Message, state:FSMContext):
                 await message.answer(f'{alt_data} \n')
                 print(alt_data)
                 return
-            await message.answer('.در حال پردازش سایت')
-            print('در حال پردازش سایت')
+            await message.answer('در حال پردازش اطلاعات')
+            print('در حال پردازش اطلاعات')
+            data_str = ''
             for row, (src, alt) in enumerate(zip(src_data, alt_data), start=1):
                 if alt == '':
-                    lis_data.append(f' عکس {src} شماره {row}است و نامش موجدود نیست \n')
+                    lis_data.append(f' عکس {src} شماره {row}است و نامش موجدود نیست ')
                 elif alt != '':
-                    lis_data.append(f' عکس {src} شماره {row} است و نام ان {alt} .است \n')
+                    lis_data.append(f' عکس {src} شماره {row} است و نام ان {alt} است ')
             if lis_data:
-                print(lis_data, '\n')
-                await message.answer(f'{lis_data} \n')
+                folder = Path('website')
+                folder.mkdir(exist_ok=True)
+                path = folder / Path('data_str.txt')
+                path.write_text("\n\n\n".join(lis_data), encoding='utf-8')
+                data_end = FSInputFile(path)
+                await message.answer_document(data_end, caption="فایل ارسال شد هر کدام از عکس ها را خواستید عدد مربوط به ان را ارسال کنید.")
                 await state.update_data(data_new=src_data)
                 await state.set_state(SiteImageState.request)
                 await message.answer('برای خروج و لغو از انتخابات 0 را ارسال کنید.')
@@ -153,19 +159,19 @@ async def handle(message: Message, state: FSMContext):
                 await message.answer('ادرس عکس نیست خطا')
                 print(mess)
                 return
+            await message.answer('در حال بارگیری عکس')
             ok_2, mess_2 = await d.photo_single(f'bot_{message.chat.id}.{mess}')
             if not ok_2:
                 print(mess_2)
                 await message.answer(f'{mess_2} \n')
                 return
             if os.path.getsize(mess_2) == 0:
-                await message.answer(f'عکس نامعتبر است.')
+                await message.answer(f'خطا عکس بارگیری نشد')
                 print(mess_2,'\n', mess)
                 return
             bit = mess_2.read_bytes()
             photo = BufferedInputFile(bit,filename= mess_2.name)
             await message.answer_photo(photo=photo, caption=f'نوع عکس شما: {mess}')
-            await state.clear()
             print(f" عکس باز شد نوع {mess} است. ")
         except SiteError as e:
             await message.answer(f'{e} \n')
