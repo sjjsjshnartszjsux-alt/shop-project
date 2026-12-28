@@ -28,21 +28,20 @@ def disco_data_1():
         mind += 45
     return mind
 
-def disco_data_2(dis_new) -> int:
+def disco_data_2(dis_user) -> int:
     lev = 0
     lis = []
     ok = []
     push = Path("arg_discount")
     push.mkdir(exist_ok=True)
     path = push / "discount_data.csv"
-    file = not os.path.exists(f"{push}/discount_data.csv") or os.path.getsize(f"{push}/discount_data.csv") == 0
-    if not file:
+    try:
         with open(path, "r", newline="", encoding="utf-8-sig") as fil:
             dis_data = list(csv.DictReader(fil))
         if len(dis_data) == 0:
             raise ShopError("کالا خریداری نشد. \t کد تخفیفی ذخیره نشده است.")
         for row in dis_data:
-            if row["کد"] == dis_new:
+            if row["کد"] == dis_user:
                 ok.append(row['کد'])
                 lev += int(row["تخفیف"])
                 cons = int(row["تعداد_مصرف"]) - 1
@@ -53,8 +52,31 @@ def disco_data_2(dis_new) -> int:
         if not ok:
             raise ShopError("کد شما پیدا نشد.")
         return lev
+    except FileNotFoundError:
+        return 404
+
+def disco_back(dis_user):
+    push = Path("arg_discount")
+    push.mkdir(exist_ok=True)
+    pat = push / "discount_data.csv"
+    lis = []
+    file = not os.path.exists(pat) or os.path.getsize(pat) == 0
+
+    if not file:
+        with open(pat,'r',newline='',encoding='utf-8-sig') as f:
+            data = list(csv.DictReader(f))
+            if len(data) == 0:
+                return False
+        for row in data:
+            if row['کد'] == dis_user:
+                con = int(row["تعداد_مصرف"]) + 1
+                row.update({"تعداد_مصرف":con})
+            lis.append(row)
+        save_store_csv(lis, ["کد", "تخفیف", "تعداد_مصرف"], pat, "w")
+        return True
     else:
-        raise ShopError("خطا فایل کد های تخفیف موجود نیست.")
+        return False
+
 
 # logging بخش
 class CsvHandler(logging.Handler):

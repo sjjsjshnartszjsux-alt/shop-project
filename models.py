@@ -1,8 +1,8 @@
 # models.py-----------
 import html, aiohttp, asyncio
 from pathlib import Path
-from storage import session_data, SiteError, save_products
-from logic import _original_price, parse_images
+from storage import session_data, SiteError, save_products, parse_images
+from logic import _original_price
 
 STYLE = """
 .card { width: 260px; padding: 12px; border: 1px solid #ccc; border-radius: 12px; }
@@ -55,7 +55,7 @@ class Product:
             total = int(self.price) * int(qty)
             money_new = int(money) - total * (100 - dio) // 100
             if money_new < 0:
-                raise ShopError('پول شما برای خرید کافی نیست')
+                raise ShopError(f' پول شما برای خرید کافی نیست{money_new}')
             self.parse_discount(str(dio))
             self.sell(str(qty))
             return dio
@@ -86,7 +86,7 @@ class Data:
                     r.raise_for_status()
                     hed = r.headers.get("Content-Type","").split(";")[0]
                     allowed = {"text/html": "html", "application/json": "json", "text/plain": "txt",
-                               "image/jpeg": "jpg","image/png": "png",'image/gif':'gif'}
+                               "image/jpeg": "jpg","image/png": "png",'image/gif':'gif', 'image/webp':'webp'}
                     pas = allowed.get(hed.lower())
                     if pas is None:
                         return None, f" هدر سایت مجاز نیست. {hed} "
@@ -119,9 +119,9 @@ class Data:
             async with sess as session:
                 async with session.get(url=self.address, timeout=aiohttp.ClientTimeout(total=20)) as r:
                     r.raise_for_status()
-                    data = {"image/jpeg": "jpg", "image/png": "png"}
+                    data = {"image/jpeg": "jpg", "image/png": "png", 'image/webp':'webp'}
                     con = r.headers.get("Content-Type","").split(";")[0]
-                    new = data.get(con)
+                    new = data.get(con.lower())
                     if new is None:
                         return None, "آدرس داده شده عکس نیست."
                     with open(path,"wb") as f:
@@ -153,7 +153,31 @@ class Data:
             raise SiteError("اتصال قطع شد.")
         except asyncio.TimeoutError:
             raise SiteError("زمان تمام شد.")
-
+        
+    async def photo_single(self, img_name):
+        folder_web = Path("website")
+        folder_web.mkdir(exist_ok=True)
+        folder = folder_web / Path("images")
+        folder.mkdir(exist_ok=True)
+        path = folder / f"{img_name}"
+        sess = await session_data()
+        try:
+            async with sess as session:
+                async with session.get(self.address, timeout=aiohttp.ClientTimeout(total=25)) as req:
+                    req.raise_for_status()
+                    bit = await req.read()
+                    path.write_bytes(bit)
+                    return True, path
+        except aiohttp.ClientResponseError as e:
+            raise SiteError(f" خطا: {e.status}")
+        except aiohttp.ServerTimeoutError:
+            raise SiteError("زمان انتظار سایت تمام شد.")
+        except aiohttp.ClientConnectorError:
+            raise SiteError("اتصال اینترنت قطع است.")
+        except aiohttp.ClientError:
+            raise SiteError("اتصال قطع شد.")
+        except asyncio.TimeoutError:
+            raise SiteError("زمان تمام شد.")
 
 class Cancel:
     def __init__(self,stock_new:int,name):
@@ -163,17 +187,30 @@ class Cancel:
     def purchase(self,data:list[dict],products:dict) -> bool:
         ok = False
         dic = dict()
+        stock = False
         for row,data_json in products.items():
-            if data_json['name'] == self.name:
+            if self.name == data_json['name']:
                 ok = True
-                data_json['stock'] = self.stock
+                data_json['stock'] = int(self.stock)
             dic[row] = data_json
+        if ok:
+            for rows, json_data in products.items():
+                if int(json_data['stock']) == int(self.stock):
+                    stock = True
+            if not stock:
+                return False
         if not ok:
             if not data:
-                return False
+                raise ShopError('کالا پیدا نشد.')
             scu = data[0]
-            price = _original_price(int(scu.get('price',0)),int(scu.get("Discount",0)))
-            num_id = [int(k) for k in products.keys() if str(k).isdigit()]
+            value = str(scu.get('Discount',''))
+            value = value.replace('%','')
+            try:
+                _ = int(value)
+            except ValueError:
+                raise ShopError(f' خطا مقدار نامعتبر است{value}')
+            price = _original_price(int(scu.get('price',0)),int(value))
+            num_id = [int(k) for k in products.keys()]
             data_id = str(max(num_id, default=0) + 1)
             products[data_id] = {
                 'name':self.name,

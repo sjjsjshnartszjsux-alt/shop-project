@@ -2,6 +2,8 @@
 import json, csv, os, aiohttp, asyncio
 from pathlib import Path
 from aiohttp_socks import ProxyConnector
+from bs4 import BeautifulSoup
+from urllib.parse import urlparse, urljoin
 
 class SiteError(Exception):
     pass
@@ -35,6 +37,32 @@ def save_store_csv(data, file_min:list ,filename="store.csv",state="a"):
         else:
             wri.writerow(data)
 
+def parse_images(html, page_address):
+    lis_src = []
+    lis_alt = []
+    soup = BeautifulSoup(html, 'html.parser')
+    body = soup.body
+    if not body:
+        return False, 'در صفحه سایت اطلاعتی مثل عکس فیلم موسیقی نیست.'
+    seen = set()
+    for img in body.find_all('img'):
+        src = str(img.get('src', '')).strip()
+        if src == '':
+            continue
+        url = urljoin(page_address, src)
+        if not urlparse(url).path.lower().endswith(('.jpg', '.png', '.jpeg','webp')) or url in seen:
+            continue
+        if urlparse(url).path.lower().endswith(('avatar.png', 'logo-s.png')):
+            continue
+        if img.get('alt','') == 'بنر':
+            continue
+        seen.add(url)
+        lis_src.append(url)
+        lis_alt.append(img.get("alt", ""))
+    if not lis_src:
+        return False, 'عکسی در سایت موجود نیست.'
+    return lis_src, lis_alt
+
 async def min_suffix(mass,address:str):
     folder_new = Path("website")
     folder_new.mkdir(exist_ok=True)
@@ -42,24 +70,29 @@ async def min_suffix(mass,address:str):
         session = await session_data()
         async with session as sess:
             async with sess.get(url=address,timeout=aiohttp.ClientTimeout(total=30)) as res:
-                if mass == "html" or mass == "txt":
-                    pat = folder_new / Path(f"pay.{mass}")
+                res.raise_for_status()
+                if mass == "txt":
+                    pat = folder_new / Path(f"pay_text.{mass}")
                     bit_txt = await res.text()
                     pat.write_text(bit_txt, encoding="utf-8")
                     return True, pat
-                elif mass == "jpg" or mass == "png":
+                elif mass == 'html':
+                    bit_txt = await res.text()
+                    lis_src, lis_alt = parse_images(bit_txt, address)
+                    return lis_src, lis_alt
+                elif mass in ('jpg','png','webp','gif'):
                     folder_min = folder_new / Path("images")
                     folder_min.mkdir(exist_ok=True)
                     path = folder_min / Path(f"new_12_photo.{mass}")
                     bit_img = await res.read()
                     path.write_bytes(bit_img)
-                    return True,path
+                    return True, path
                 elif mass == "json":
                     push = folder_new / Path("data_new.json")
                     with open(push, "w", encoding="utf-8") as file_new:
                         json_bit = await res.json()
                         json.dump(json_bit, file_new, ensure_ascii=False, indent=4)
-                        return True,push
+                        return True, push
 
     except aiohttp.ClientResponseError as e:
         raise SiteError(f" خطا: {e.status}")

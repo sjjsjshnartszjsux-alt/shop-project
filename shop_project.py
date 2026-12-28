@@ -5,13 +5,27 @@ from storage import load_products
 from handlers import (store_option_1,store_option_2,store_option_3,
                       store_option_4,store_option_6,store_option_7,store_option_8,store_option_9,
                       store_option_10,store_option_11,store_option_12,store_option_13)
+menu = """
+۱) افزودن کالا در انبار
+۲) نمایش سبد فروش بدون عکس
+۳) حذف شناسه انبار
+۴) تغییر موجودی کالا
+۵) خروج
+۶) خرید
+۷) لغو خرید
+۸) حذف تمام کالاهای انبار
+۹) نمایش خریدها
+۱۰) جستجوی سبد فروش و خرید
+۱۱) جستجوی سبد فروش با عکس
+۱۲) نمایش سایت
+۱۳) گزارش خرید و فروش
+
+شماره گزینه: """
+
 def main():
     try:
         while True:
-            options_store = input("1:افزودن کالا در انبار 2:نمایش_سبد فروش_بدون عکس  3:حذف شناسه_انبار، 4:تغییر موجودی کالا،\n"
-                              " 5:خروج 6:خرید 7: لغو خرید 8:حذف تمام کالا_انبار 9: نمایش خریدها"
-                              "\n  10:جستجو سبد فروش و خرید 11:جستجوی سبد فروش با عکس"
-                              " 12:نمایش سایت 13:گزارش خرید_فروش" "\n").strip()
+            options_store = input(f'{menu}\n').strip()
             if options_store == "1":
                 store_option_1()
             elif options_store == "2":

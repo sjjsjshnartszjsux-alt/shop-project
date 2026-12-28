@@ -1,12 +1,11 @@
 # logic.py-----------
 from storage import load_products
 from validators import check_identifier
-from bs4 import BeautifulSoup
-from urllib.parse import urlparse, urljoin
+
 import csv, os
 def add_product(data, name, price, stock, address, discount):
     if not os.path.exists("products.json") or os.path.getsize('products.json') == 0:
-        ids = {}
+        ids = []
     else:
         ids = [int(key) for key in data]
     new_id = str(max(ids, default=0) + 1)
@@ -51,27 +50,3 @@ def _original_price(price: int, percent: int) -> int:
     if 0 < percent < 100:
         return round(price * 100 / (100 - percent))
     return price
-
-def parse_images(html, page_url):
-    lis_src = []
-    lis_alt = []
-    soup = BeautifulSoup(html, 'html.parser')
-    body = soup.body
-    if not body:
-        return False, f'{body} \n در صفحه سایت تگ پیدا نشد.'
-    seen = set()
-    for img in body.find_all('img'):
-        src = img.get('src', '').strip()
-        if not src:
-            continue
-        url = urljoin(page_url, src)
-        if not urlparse(url).path.lower().endswith(('.jpg', '.png', '.jpeg')) or url in seen:
-            continue
-        if urlparse(url).path.lower().endswith(('avatar.png', 'logo-s.png')):
-            continue
-        seen.add(url)
-        lis_src.append(url)
-        lis_alt.append(img.get("alt", ""))
-    if not lis_src:
-        return False, 'در صفحه سایت عکسی نیست.'
-    return lis_src, lis_alt
