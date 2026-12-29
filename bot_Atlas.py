@@ -83,17 +83,18 @@ async def _site_(message:Message, state:FSMContext):
                 return
             await message.answer('در حال پردازش اطلاعات')
             print('در حال پردازش اطلاعات')
-            data_str = ''
+            cou = 0
             for row, (src, alt) in enumerate(zip(src_data, alt_data), start=1):
+                cou += int(row)
                 if alt == '':
-                    lis_data.append(f' عکس {src} شماره {row}است و نامش موجدود نیست ')
+                    lis_data.append(f'{src}  | {row} نام ان موجود نیست. | شماره ')
                 elif alt != '':
-                    lis_data.append(f' عکس {src} شماره {row} است و نام ان {alt} است ')
+                    lis_data.append(f'{src} | {row} | شماره {alt}')
             if lis_data:
                 folder = Path('website')
                 folder.mkdir(exist_ok=True)
                 path = folder / Path('data_str.txt')
-                path.write_text("\n\n\n".join(lis_data), encoding='utf-8')
+                path.write_text("\n\n".join(lis_data), encoding='utf-8')
                 data_end = FSInputFile(path)
                 await message.answer_document(data_end, caption="فایل ارسال شد هر کدام از عکس ها را خواستید عدد مربوط به ان را ارسال کنید.")
                 await state.update_data(data_new=src_data)
@@ -131,22 +132,23 @@ async def _site_(message:Message, state:FSMContext):
         return
 
 @router.message(SiteImageState.request, F.text)
-async def handle(message: Message, state: FSMContext):
-    answer = message.text.strip()
+async def handle(message: Message, state:FSMContext):
+    ans = message.text.strip()
     try:
-        _ = int(answer)
+        _ = int(ans)
     except ValueError:
-        await message.answer('فقط باید عدد وارد کنید.')
+        await message.answer('لطفا برای انتخاب گزینه فقط عدد ارسال کنید.')
+        return
+    if int(ans) == 0:
+        await message.answer('از انتخاب عکس خارج شدید.')
         await state.clear()
-    if int(answer) == 0:
-        await state.clear()
-        await message.answer('از انتخاب عکس ها خارج شدید.')
         return
     address_end = ''
     data = await state.get_data()
-    for row, src in enumerate(data['data_new'], start=1):
-        if int(row) == int(answer):
+    for row ,src in enumerate(data['data_new'], start=1):
+        if int(ans) == int(row):
             address_end += str(src)
+            break
     if address_end != '':
         try:
             d = Data(address_end)
@@ -160,6 +162,7 @@ async def handle(message: Message, state: FSMContext):
                 print(mess)
                 return
             await message.answer('در حال بارگیری عکس')
+            print('در حال بار گیری')
             ok_2, mess_2 = await d.photo_single(f'bot_{message.chat.id}.{mess}')
             if not ok_2:
                 print(mess_2)
@@ -179,7 +182,7 @@ async def handle(message: Message, state: FSMContext):
             return
     else:
         await message.answer('شماره این عکس موجود نیست.')
-        print(answer, '\n')
+        print(ans, '\n')
 
 async def main() -> None:
     logging.basicConfig(level=logging.INFO)
