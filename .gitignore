@@ -13,3 +13,4 @@ basket/
 *.log
 website/
 arg_discount/
+.env

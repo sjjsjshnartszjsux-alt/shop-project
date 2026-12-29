@@ -359,6 +359,8 @@ def store_option_7():
             for row in memory:
                 if row.get("Discount","") == "":
                     row["Discount"] = '0'
+                if id_user != row['id']:
+                    continue
                 if row["name"] != name:
                     wri.writerow(row)
         with open("store.csv", "r", newline="", encoding="utf-8-sig") as file:
